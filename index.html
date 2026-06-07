@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Puzzle Evolver</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <header>
+            <h1>Dynamic Puzzle Evolver</h1>
+            <button id="start-button" style="transition: background-color 0.3s; padding: 10px 15px; font-size: 16px;">Start Game</button>
+            <button id="restart-button" style="transition: background-color 0.3s; padding: 10px 15px; font-size: 16px; margin-left: 10px; visibility: hidden;">Restart Game</button>
+            <button id="pause-button" style="transition: background-color 0.3s; padding: 10px 15px; font-size: 16px; margin-left: 10px; visibility: hidden;">Pause Game</button>
+            <label for="grid-size" style="margin-left: 20px;">Grid Size:</label>
+            <input type="range" id="grid-size" min="3" max="10" value="5" style="width: 200px;">
+            <button id="submit-button" style="margin-top: 10px; padding: 10px 15px; font-size: 16px;">Submit Grid Size</button>
+        </header>
+        <main>
+            <canvas id="game" width="800" height="600" style="border: 2px solid #000;"></canvas>
+            <div id="game-ui" style="padding-top: 20px;">
+                <p id="status" style="font-size: 18px; color: #333;">Press "Start Game" to begin!</p>
+            </div>
+            <div id="evolution-status" style="padding-top: 10px; font-size: 14px; color: #666;"></div>
+        </main>
+    </div>
+
+    <script src="utils.js"></script>
+    <script src="ml.js"></script>
+    <script src="ui.js"></script>
+    <script src="game.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const startButton = document.getElementById("start-button");
+            const restartButton = document.getElementById("restart-button");
+            const pauseButton = document.getElementById("pause-button");
+            const submitButton = document.getElementById("submit-button");
+            const gridSizeSlider = document.getElementById("grid-size");
+            const statusDisplay = document.getElementById("status");
+            const evolutionStatus = document.getElementById("evolution-status");
+            const canvas = document.getElementById("game");
+
+            // Initialize game logic
+            initializeGame(canvas);
+
+            // Set up start button
+            startButton.addEventListener("click", () => {
+                startGame();
+                restartButton.style.visibility = "visible";
+                pauseButton.style.visibility = "visible";
+                startButton.style.visibility = "hidden";
+                statusDisplay.textContent = "Game started! Watch the puzzle evolve!";
+                evolutionStatus.textContent = "Evolution in progress...";
+            });
+
+            // Setup restart button
+            restartButton.addEventListener("click", () => {
+                resetGameState();
+                drawGrid(); // Redraw grid after reset
+                evolutionStatus.textContent = "Evolution reset. Waiting for start.";
+                statusDisplay.textContent = "Game restarted! Press Start to begin again.";
+                restartButton.style.visibility = "hidden";
+                pauseButton.style.visibility = "hidden";
+                startButton.style.visibility = "visible";
+            });
+
+            // Setup pause button
+            pauseButton.addEventListener("click", () => {
+                gameState.isRunning = !gameState.isRunning;
+                statusDisplay.textContent = gameState.isRunning ? "Game resumed! Watching evolution..." : "Game paused!";
+                if (!gameState.isRunning) {
+                    evolutionStatus.textContent = "Evolution paused.";
+                } else {
+                    evolutionStatus.textContent = "Evolution in progress...";
+                    requestAnimationFrame(runEvolutionStep);
+                }
+            });
+
+            // Setup grid size slider
+            gridSizeSlider.addEventListener("input", (event) => {
+                gameState.gridSize = Number(event.target.value);
+                statusDisplay.textContent = `Grid size set to ${gameState.gridSize}x${gameState.gridSize}`;
+            });
+
+            // Setup submit button for grid size
+            submitButton.addEventListener("click", () => {
+                resetGameState();
+                drawGrid();
+                statusDisplay.textContent = `Grid size applied: ${gameState.gridSize}x${gameState.gridSize}`;
+            });
+
+            // Add hover effect for buttons
+            const buttons = [startButton, restartButton, pauseButton, submitButton];
+            buttons.forEach(button => {
+                button.addEventListener("mouseover", () => button.style.backgroundColor = "#ddd");
+                button.addEventListener("mouseout", () => button.style.backgroundColor = "");
+            });
+
+            // Add ARIA labels for accessibility
+            startButton.setAttribute("aria-label", "Start Game");
+            restartButton.setAttribute("aria-label", "Restart Game");
+            pauseButton.setAttribute("aria-label", "Pause Game");
+            gridSizeSlider.setAttribute("aria-label", "Select Grid Size");
+            submitButton.setAttribute("aria-label", "Submit Grid Size");
+        });
+    </script>
+</body>
+</html>
